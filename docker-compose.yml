@@ -1,0 +1,69 @@
+version: '3.9'
+services:
+
+  # PostgreSQL para Cliente
+  postgres_cliente:
+    image: postgres:15
+    container_name: postgres_cliente
+    environment:
+      POSTGRES_DB: cliente_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    ports:
+      - "5432:5432"
+    volumes:
+      - cliente_data:/var/lib/postgresql/data
+
+  # PostgreSQL para PlanSeguro
+  postgres_plan:
+    image: postgres:15
+    container_name: postgres_plan
+    environment:
+      POSTGRES_DB: plan_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    ports:
+      - "5433:5432"  # mapear a otro puerto local para no chocar con postgres_cliente
+    volumes:
+      - plan_data:/var/lib/postgresql/data
+
+  # MySQL para Póliza
+  mysql_poliza:
+    image: mysql:8
+    container_name: mysql_poliza
+    environment:
+      MYSQL_DATABASE: poliza_db
+      MYSQL_ROOT_PASSWORD: 1234
+    ports:
+      - "3307:3306"
+    volumes:
+      - poliza_data:/var/lib/mysql
+
+  # Microservicio Cliente
+  cliente:
+    build: ./Gualotuna_Examen3P
+    ports:
+      - "8001:8001"
+    depends_on:
+      - postgres_cliente
+
+  # Microservicio PlanSeguro
+  plan:
+    build: ./Gualotuna_Examen3P_Plan
+    ports:
+      - "8002:8002"
+    depends_on:
+      - postgres_plan
+
+  # Microservicio Póliza
+  poliza:
+    build: ./Gualotuna_Examen3P_Poliza
+    ports:
+      - "8003:8003"
+    depends_on:
+      - mysql_poliza
+
+volumes:
+  cliente_data:
+  plan_data:
+  poliza_data:
